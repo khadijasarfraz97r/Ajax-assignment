@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AJAX Assignments</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0d0d14;
+    color: #e8e8f0;
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+
+  .hero {
+    text-align: center;
+    margin-bottom: 48px;
+    padding: 40px 0 20px;
+  }
+
+  .hero-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: #7c5cfc;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff 30%, #7c5cfc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  .hero p {
+    color: #888;
+    font-size: 0.95rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    background: #16161f;
+    border: 1px solid #2a2a38;
+    border-radius: 14px;
+    padding: 6px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    flex: 1;
+    min-width: 120px;
+    background: none;
+    border: none;
+    padding: 10px 8px;
+    border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #666;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  .tab:hover { color: #aaa; background: #1f1f2e; }
+  .tab.active { background: #7c5cfc; color: #fff; font-weight: 600; }
+
+  .panel { display: none; animation: fadeUp 0.35s ease both; }
+  .panel.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: #13131c;
+    border: 1px solid #2a2a38;
+    border-radius: 20px;
+    padding: 36px;
+  }
+
+  .card-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .card-desc {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #555;
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .input-wrap { flex: 1; min-width: 120px; }
+
+  label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #666;
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    background: #0d0d14;
+    border: 1.5px solid #2a2a38;
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: #e8e8f0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus { border-color: #7c5cfc; }
+  input.error-input { border-color: #ff6b6b; }
+
+  .err-msg {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #ff6b6b;
+    margin-bottom: 10px;
+    min-height: 18px;
+  }
+
+  .btn {
+    background: #7c5cfc;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 28px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 4px;
+  }
+
+  .btn:hover { background: #6a49e8; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+
+  .result-box {
+    margin-top: 24px;
+    background: #0d0d14;
+    border: 1px solid #2a2a38;
+    border-radius: 14px;
+    overflow: hidden;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    border-bottom: 1px solid #1e1e2a;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-op { color: #666; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; }
+  .result-val { font-weight: 600; font-size: 1.1rem; color: #7c5cfc; }
+
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #1a1a28;
+    border: 1px solid #2a2a38;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #00c896;
+    margin-bottom: 16px;
+  }
+
+  .live-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #00c896;
+    animation: pulse 1.2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .styled-block {
+    text-align: center;
+    padding: 24px;
+    border-bottom: 1px solid #1e1e2a;
+  }
+  .styled-block:last-child { border-bottom: none; }
+  .styled-op { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: #555; margin-bottom: 8px; font-family: 'JetBrains Mono', monospace; }
+  .styled-num { font-size: 3rem; font-weight: 800; line-height: 1; }
+
+  .grade-card { text-align: center; padding: 32px; }
+  .grade-letter { font-size: 5rem; font-weight: 800; line-height: 1; margin-bottom: 10px; }
+  .grade-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+  .grade-marks { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #666; }
+  .grade-scale { margin-top: 14px; font-size: 11px; font-family: 'JetBrains Mono', monospace; color: #444; }
+
+  .empty-hint {
+    margin-top: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #333;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="hero">
+    <div class="hero-tag">BSCS · Web Dev · AJAX Practice</div>
+    <h1>AJAX Assignments</h1>
+    <p>// all 5 tasks — interactive demos</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab(1)">Task 1<br>All Ops</button>
+    <button class="tab" onclick="showTab(2)">Task 2<br>Validation</button>
+    <button class="tab" onclick="showTab(3)">Task 3<br>Live Keyup</button>
+    <button class="tab" onclick="showTab(4)">Task 4<br>Styled HTML</button>
+    <button class="tab" onclick="showTab(5)">Task 5<br>Grade Checker</button>
+  </div>
+
+  <!-- TASK 1 -->
+  <div class="panel active" id="panel-1">
+    <div class="card">
+      <div class="card-title">Task 1 — All Operations</div>
+      <div class="card-desc">Sends num1 & num2 via AJAX → result.php returns addition, subtraction, multiplication together.</div>
+      <div class="input-row">
+        <div class="input-wrap">
+          <label>Number 1</label>
+          <input type="number" id="t1-a" placeholder="e.g. 10" />
+        </div>
+        <div class="input-wrap">
+          <label>Number 2</label>
+          <input type="number" id="t1-b" placeholder="e.g. 5" />
+        </div>
+      </div>
+      <button class="btn" onclick="task1()">Calculate via AJAX</button>
+      <div id="t1-result"></div>
+    </div>
+  </div>
+
+  <!-- TASK 2 -->
+  <div class="panel" id="panel-2">
+    <div class="card">
+      <div class="card-title">Task 2 — JS Validation</div>
+      <div class="card-desc">JavaScript validates inputs before AJAX fires. Empty or non-numeric = error shown instead.</div>
+      <div class="input-row">
+        <div class="input-wrap">
+          <label>Number 1</label>
+          <input type="text" id="t2-a" placeholder="must be numeric" />
+        </div>
+        <div class="input-wrap">
+          <label>Number 2</label>
+          <input type="text" id="t2-b" placeholder="must be numeric" />
+        </div>
+      </div>
+      <div class="err-msg" id="t2-err"></div>
+      <button class="btn" onclick="task2()">Submit</button>
+      <div id="t2-result"></div>
+    </div>
+  </div>
+
+  <!-- TASK 3 -->
+  <div class="panel" id="panel-3">
+    <div class="card">
+      <div class="card-title">Task 3 — Live Keyup AJAX</div>
+      <div class="card-desc">No submit button! Results update live as you type — AJAX fires on keyup event.</div>
+      <div class="live-badge"><div class="live-dot"></div> LIVE — updating on keyup</div>
+      <div class="input-row">
+        <div class="input-wrap">
+          <label>Number 1</label>
+          <input type="number" id="t3-a" placeholder="type a number…" oninput="task3()" />
+        </div>
+        <div class="input-wrap">
+          <label>Number 2</label>
+          <input type="number" id="t3-b" placeholder="type a number…" oninput="task3()" />
+        </div>
+      </div>
+      <div id="t3-result"><div class="empty-hint">Start typing numbers to see live results…</div></div>
+    </div>
+  </div>
+
+  <!-- TASK 4 -->
+  <div class="panel" id="panel-4">
+    <div class="card">
+      <div class="card-title">Task 4 — Styled HTML from result.php</div>
+      <div class="card-desc">result.php returns styled HTML (colored text). AJAX injects it directly into the DOM via innerHTML.</div>
+      <div class="input-row">
+        <div class="input-wrap">
+          <label>Number 1</label>
+          <input type="number" id="t4-a" placeholder="e.g. 8" />
+        </div>
+        <div class="input-wrap">
+          <label>Number 2</label>
+          <input type="number" id="t4-b" placeholder="e.g. 4" />
+        </div>
+      </div>
+      <button class="btn" onclick="task4()">Get Styled Result</button>
+      <div id="t4-result"></div>
+    </div>
+  </div>
+
+  <!-- TASK 5 -->
+  <div class="panel" id="panel-5">
+    <div class="card">
+      <div class="card-title">Task 5 — Student Result Checker</div>
+      <div class="card-desc">Sends student name + marks via AJAX → result.php calculates grade (A/B/C/Fail) → displayed dynamically.</div>
+      <div class="input-row">
+        <div class="input-wrap">
+          <label>Student Name</label>
+          <input type="text" id="t5-name" placeholder="e.g. Ahmed Ali" />
+        </div>
+        <div class="input-wrap">
+          <label>Marks (0–100)</label>
+          <input type="number" id="t5-marks" placeholder="e.g. 75" min="0" max="100" />
+        </div>
+      </div>
+      <button class="btn" onclick="task5()">Check Result</button>
+      <div id="t5-result"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── Tab switching ──────────────────────────────────────────────────────────
+  function showTab(n) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + n).classList.add('active');
+    document.querySelectorAll('.tab')[n - 1].classList.add('active');
+  }
+
+  // ── Simulated backend (what result.php would return) ──────────────────────
+  function calcAll(a, b) {
+    return { add: a + b, sub: a - b, mul: a * b };
+  }
+
+  function calcGrade(marks, name) {
+    let grade, color;
+    if (marks >= 80)      { grade = "A";    color = "#00c896"; }
+    else if (marks >= 65) { grade = "B";    color = "#4dabf7"; }
+    else if (marks >= 50) { grade = "C";    color = "#ffd43b"; }
+    else                  { grade = "Fail"; color = "#ff6b6b"; }
+    return { grade, color, name, marks };
+  }
+
+  function resultHTML(r) {
+    return `
+      <div class="result-box">
+        <div class="result-row"><span class="result-op">Addition</span><span class="result-val">${r.add}</span></div>
+        <div class="result-row"><span class="result-op">Subtraction</span><span class="result-val">${r.sub}</span></div>
+        <div class="result-row"><span class="result-op">Multiplication</span><span class="result-val">${r.mul}</span></div>
+      </div>`;
+  }
+
+  // ── Task 1: All operations ─────────────────────────────────────────────────
+  function task1() {
+    var a = parseFloat(document.getElementById('t1-a').value);
+    var b = parseFloat(document.getElementById('t1-b').value);
+    if (isNaN(a) || isNaN(b)) return;
+    // Simulate AJAX delay
+    setTimeout(function() {
+      document.getElementById('t1-result').innerHTML = resultHTML(calcAll(a, b));
+    }, 400);
+  }
+
+  // ── Task 2: Validation before AJAX ────────────────────────────────────────
+  function task2() {
+    var a = document.getElementById('t2-a').value.trim();
+    var b = document.getElementById('t2-b').value.trim();
+    var errEl = document.getElementById('t2-err');
+    document.getElementById('t2-a').classList.remove('error-input');
+    document.getElementById('t2-b').classList.remove('error-input');
+
+    if (a === '' || b === '') {
+      errEl.textContent = '⚠ Both inputs are required. Please fill them in.';
+      if (a === '') document.getElementById('t2-a').classList.add('error-input');
+      if (b === '') document.getElementById('t2-b').classList.add('error-input');
+      document.getElementById('t2-result').innerHTML = '';
+      return;
+    }
+    if (isNaN(a) || isNaN(b)) {
+      errEl.textContent = '⚠ Inputs must be numbers only. No letters or symbols.';
+      document.getElementById('t2-result').innerHTML = '';
+      return;
+    }
+    errEl.textContent = '';
+    setTimeout(function() {
+      document.getElementById('t2-result').innerHTML = resultHTML(calcAll(parseFloat(a), parseFloat(b)));
+    }, 400);
+  }
+
+  // ── Task 3: Live keyup ────────────────────────────────────────────────────
+  var t3timer = null;
+  function task3() {
+    clearTimeout(t3timer);
+    var a = document.getElementById('t3-a').value;
+    var b = document.getElementById('t3-b').value;
+    if (a === '' || b === '' || isNaN(a) || isNaN(b)) {
+      document.getElementById('t3-result').innerHTML = '<div class="empty-hint">Start typing numbers to see live results…</div>';
+      return;
+    }
+    t3timer = setTimeout(function() {
+      document.getElementById('t3-result').innerHTML = resultHTML(calcAll(parseFloat(a), parseFloat(b)));
+    }, 250);
+  }
+
+  // ── Task 4: Styled HTML response ──────────────────────────────────────────
+  function task4() {
+    var a = parseFloat(document.getElementById('t4-a').value);
+    var b = parseFloat(document.getElementById('t4-b').value);
+    if (isNaN(a) || isNaN(b)) return;
+    var r = calcAll(a, b);
+    // result.php returns styled HTML — injected via innerHTML
+    var html = `
+      <div class="result-box">
+        <div class="styled-block">
+          <div class="styled-op">Addition</div>
+          <div class="styled-num" style="color:#00c896">${r.add}</div>
+        </div>
+        <div class="styled-block">
+          <div class="styled-op">Subtraction</div>
+          <div class="styled-num" style="color:#4dabf7">${r.sub}</div>
+        </div>
+        <div class="styled-block">
+          <div class="styled-op">Multiplication</div>
+          <div class="styled-num" style="color:#ffd43b">${r.mul}</div>
+        </div>
+      </div>`;
+    setTimeout(function() {
+      document.getElementById('t4-result').innerHTML = html;
+    }, 300);
+  }
+
+  // ── Task 5: Grade checker ─────────────────────────────────────────────────
+  function task5() {
+    var name  = document.getElementById('t5-name').value.trim();
+    var marks = parseFloat(document.getElementById('t5-marks').value);
+    if (!name || isNaN(marks)) return;
+    setTimeout(function() {
+      var g = calcGrade(marks, name);
+      document.getElementById('t5-result').innerHTML = `
+        <div class="result-box">
+          <div class="grade-card">
+            <div class="grade-letter" style="color:${g.color}">${g.grade}</div>
+            <div class="grade-name">${g.name}</div>
+            <div class="grade-marks">Marks: ${g.marks} / 100</div>
+            <div class="grade-scale">A ≥ 80 &nbsp;|&nbsp; B ≥ 65 &nbsp;|&nbsp; C ≥ 50 &nbsp;|&nbsp; Fail &lt; 50</div>
+          </div>
+        </div>`;
+    }, 500);
+  }
+</script>
+</body>
+</html>
